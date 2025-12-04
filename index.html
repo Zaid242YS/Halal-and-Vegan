@@ -1,0 +1,616 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Halal & Vegan Evening Meal Planner</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .arabic-text {
+            font-size: 28px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            direction: rtl;
+            font-family: 'Traditional Arabic', 'Arial', sans-serif;
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            margin: 15px 0;
+        }
+        
+        .credit {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-top: 10px;
+        }
+        
+        .content {
+            padding: 40px;
+        }
+        
+        .diet-selector {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .diet-selector h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        
+        .diet-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .diet-btn {
+            padding: 15px 40px;
+            font-size: 18px;
+            border: 3px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+        
+        .diet-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .diet-btn.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .meal-plan {
+            display: none;
+        }
+        
+        .meal-plan.active {
+            display: block;
+        }
+        
+        .week-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #667eea;
+        }
+        
+        .week-header h2 {
+            color: #333;
+        }
+        
+        .generate-btn {
+            padding: 12px 30px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .generate-btn:hover {
+            background: #218838;
+            transform: translateY(-2px);
+        }
+        
+        .day-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-left: 5px solid #667eea;
+            transition: all 0.3s;
+        }
+        
+        .day-card:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transform: translateX(5px);
+        }
+        
+        .day-name {
+            font-size: 20px;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .meal-title {
+            font-size: 22px;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .meal-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .detail-box {
+            background: white;
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .detail-box strong {
+            color: #667eea;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .ingredients {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        
+        .ingredients h4 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .ingredients ul {
+            list-style-position: inside;
+            color: #555;
+            line-height: 1.6;
+        }
+        
+        .nutrition-summary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 30px;
+            text-align: center;
+        }
+        
+        .nutrition-summary h3 {
+            margin-bottom: 15px;
+        }
+        
+        .nutrition-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .nutrition-item {
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 10px;
+        }
+        
+        .nutrition-item .value {
+            font-size: 24px;
+            font-weight: bold;
+            display: block;
+        }
+        
+        .nutrition-item .label {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                padding: 20px;
+            }
+            
+            .meal-details {
+                grid-template-columns: 1fr;
+            }
+            
+            .diet-buttons {
+                flex-direction: column;
+            }
+            
+            .diet-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="arabic-text">بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ</div>
+            <h1>Evening Meal Planner</h1>
+            <p>Halal & Vegan Nutrition Guide</p>
+            <div class="credit">Developed and Compiled by Zaid Adib Ansari<br>The Balanced Middle Path Academy, LLC</div>
+        </div>
+        
+        <div class="content">
+            <div class="diet-selector">
+                <h2>Select Your Dietary Preference</h2>
+                <div class="diet-buttons">
+                    <button class="diet-btn active" onclick="selectDiet('halal')">Halal</button>
+                    <button class="diet-btn" onclick="selectDiet('vegan')">Vegan</button>
+                </div>
+            </div>
+            
+            <div id="halal-plan" class="meal-plan active">
+                <div class="week-header">
+                    <h2>Your Weekly Halal Evening Meal Plan</h2>
+                    <button class="generate-btn" onclick="generateMeals('halal')">Generate New Plan</button>
+                </div>
+                <div id="halal-meals"></div>
+                <div class="nutrition-summary">
+                    <h3>Average Daily Nutrition</h3>
+                    <div class="nutrition-grid">
+                        <div class="nutrition-item">
+                            <span class="value">650-750</span>
+                            <span class="label">Calories</span>
+                        </div>
+                        <div class="nutrition-item">
+                            <span class="value">35-45g</span>
+                            <span class="label">Protein</span>
+                        </div>
+                        <div class="nutrition-item">
+                            <span class="value">20-30g</span>
+                            <span class="label">Healthy Fats</span>
+                        </div>
+                        <div class="nutrition-item">
+                            <span class="value">60-75g</span>
+                            <span class="label">Carbohydrates</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="vegan-plan" class="meal-plan">
+                <div class="week-header">
+                    <h2>Your Weekly Vegan Evening Meal Plan</h2>
+                    <button class="generate-btn" onclick="generateMeals('vegan')">Generate New Plan</button>
+                </div>
+                <div id="vegan-meals"></div>
+                <div class="nutrition-summary">
+                    <h3>Average Daily Nutrition</h3>
+                    <div class="nutrition-grid">
+                        <div class="nutrition-item">
+                            <span class="value">600-700</span>
+                            <span class="label">Calories</span>
+                        </div>
+                        <div class="nutrition-item">
+                            <span class="value">25-35g</span>
+                            <span class="label">Plant Protein</span>
+                        </div>
+                        <div class="nutrition-item">
+                            <span class="value">20-25g</span>
+                            <span class="label">Healthy Fats</span>
+                        </div>
+                        <div class="nutrition-item">
+                            <span class="value">70-85g</span>
+                            <span class="label">Carbohydrates</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const halalMeals = [
+            {
+                name: "Grilled Chicken Breast with Quinoa & Roasted Vegetables",
+                protein: "40g",
+                calories: "720",
+                prepTime: "35 minutes",
+                servings: "1",
+                ingredients: [
+                    "6 oz halal chicken breast",
+                    "1 cup cooked quinoa",
+                    "2 cups mixed vegetables (zucchini, bell peppers, carrots)",
+                    "2 tbsp olive oil",
+                    "Cumin, paprika, garlic powder",
+                    "Fresh lemon juice"
+                ]
+            },
+            {
+                name: "Lamb Kofta with Brown Rice & Cucumber Yogurt Salad",
+                protein: "38g",
+                calories: "680",
+                prepTime: "40 minutes",
+                servings: "1",
+                ingredients: [
+                    "5 oz ground halal lamb",
+                    "1 cup brown rice",
+                    "1 cucumber, diced",
+                    "1/2 cup plain yogurt",
+                    "Fresh mint and parsley",
+                    "Onion, garlic, cumin, coriander"
+                ]
+            },
+            {
+                name: "Baked Salmon with Sweet Potato & Steamed Broccoli",
+                protein: "42g",
+                calories: "650",
+                prepTime: "30 minutes",
+                servings: "1",
+                ingredients: [
+                    "6 oz wild-caught salmon",
+                    "1 medium sweet potato",
+                    "2 cups broccoli florets",
+                    "2 tbsp olive oil",
+                    "Lemon, dill, garlic",
+                    "Sea salt and black pepper"
+                ]
+            },
+            {
+                name: "Beef Stir-Fry with Mixed Vegetables & Jasmine Rice",
+                protein: "35g",
+                calories: "700",
+                prepTime: "25 minutes",
+                servings: "1",
+                ingredients: [
+                    "5 oz halal beef strips",
+                    "1 cup jasmine rice",
+                    "Mixed stir-fry vegetables",
+                    "2 tbsp low-sodium soy sauce",
+                    "Ginger, garlic, sesame oil",
+                    "Green onions"
+                ]
+            },
+            {
+                name: "Chicken Shawarma Bowl with Hummus & Tabbouleh",
+                protein: "40g",
+                calories: "690",
+                prepTime: "35 minutes",
+                servings: "1",
+                ingredients: [
+                    "6 oz halal chicken thigh",
+                    "1/2 cup hummus",
+                    "1 cup tabbouleh salad",
+                    "Shawarma spices",
+                    "Whole wheat pita",
+                    "Tahini sauce"
+                ]
+            },
+            {
+                name: "Turkey Meatballs with Whole Wheat Pasta & Marinara",
+                protein: "36g",
+                calories: "710",
+                prepTime: "40 minutes",
+                servings: "1",
+                ingredients: [
+                    "5 oz ground halal turkey",
+                    "2 oz whole wheat pasta",
+                    "1 cup marinara sauce",
+                    "Parmesan cheese",
+                    "Italian herbs, garlic",
+                    "Fresh basil"
+                ]
+            },
+            {
+                name: "Grilled Fish Tacos with Black Beans & Avocado",
+                protein: "38g",
+                calories: "670",
+                prepTime: "30 minutes",
+                servings: "1",
+                ingredients: [
+                    "6 oz white fish (tilapia or cod)",
+                    "2 corn tortillas",
+                    "1/2 cup black beans",
+                    "1/2 avocado",
+                    "Cabbage slaw",
+                    "Lime, cilantro, cumin"
+                ]
+            }
+        ];
+
+        const veganMeals = [
+            {
+                name: "Chickpea Curry with Brown Rice & Spinach",
+                protein: "28g",
+                calories: "650",
+                prepTime: "35 minutes",
+                servings: "1",
+                ingredients: [
+                    "1.5 cups cooked chickpeas",
+                    "1 cup brown rice",
+                    "2 cups fresh spinach",
+                    "Coconut milk",
+                    "Curry spices, turmeric, ginger",
+                    "Tomatoes, onions, garlic"
+                ]
+            },
+            {
+                name: "Lentil & Quinoa Buddha Bowl with Tahini Dressing",
+                protein: "30g",
+                calories: "620",
+                prepTime: "30 minutes",
+                servings: "1",
+                ingredients: [
+                    "1 cup cooked lentils",
+                    "1/2 cup cooked quinoa",
+                    "Roasted vegetables (sweet potato, broccoli)",
+                    "3 tbsp tahini dressing",
+                    "Mixed greens",
+                    "Hemp seeds"
+                ]
+            },
+            {
+                name: "Tofu Stir-Fry with Brown Rice & Vegetables",
+                protein: "32g",
+                calories: "680",
+                prepTime: "25 minutes",
+                servings: "1",
+                ingredients: [
+                    "8 oz firm tofu",
+                    "1 cup brown rice",
+                    "Mixed vegetables (bell peppers, snap peas, carrots)",
+                    "Low-sodium soy sauce",
+                    "Ginger, garlic, sesame oil",
+                    "Cashews"
+                ]
+            },
+            {
+                name: "Black Bean & Sweet Potato Burrito Bowl",
+                protein: "26g",
+                calories: "640",
+                prepTime: "30 minutes",
+                servings: "1",
+                ingredients: [
+                    "1 cup black beans",
+                    "1 medium sweet potato",
+                    "1/2 cup brown rice",
+                    "1/2 avocado",
+                    "Salsa, corn, cilantro",
+                    "Lime juice, cumin"
+                ]
+            },
+            {
+                name: "Mediterranean Falafel Plate with Hummus & Tabbouleh",
+                protein: "28g",
+                calories: "670",
+                prepTime: "40 minutes",
+                servings: "1",
+                ingredients: [
+                    "5 falafel balls",
+                    "1/2 cup hummus",
+                    "1 cup tabbouleh",
+                    "Whole wheat pita",
+                    "Cucumber, tomatoes",
+                    "Tahini sauce"
+                ]
+            },
+            {
+                name: "Red Lentil Dahl with Quinoa & Roasted Cauliflower",
+                protein: "27g",
+                calories: "610",
+                prepTime: "35 minutes",
+                servings: "1",
+                ingredients: [
+                    "1 cup red lentils",
+                    "3/4 cup quinoa",
+                    "2 cups cauliflower",
+                    "Coconut milk",
+                    "Curry spices, turmeric, cumin",
+                    "Cilantro, ginger, garlic"
+                ]
+            },
+            {
+                name: "Tempeh & Vegetable Noodle Stir-Fry",
+                protein: "31g",
+                calories: "690",
+                prepTime: "25 minutes",
+                servings: "1",
+                ingredients: [
+                    "6 oz tempeh",
+                    "2 oz rice noodles",
+                    "Mixed vegetables (broccoli, carrots, snow peas)",
+                    "Peanut sauce",
+                    "Ginger, garlic, lime",
+                    "Crushed peanuts"
+                ]
+            }
+        ];
+
+        const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+        function selectDiet(diet) {
+            const buttons = document.querySelectorAll('.diet-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            document.querySelectorAll('.meal-plan').forEach(plan => plan.classList.remove('active'));
+            document.getElementById(diet + '-plan').classList.add('active');
+        }
+
+        function generateMeals(diet) {
+            const meals = diet === 'halal' ? halalMeals : veganMeals;
+            const container = document.getElementById(diet + '-meals');
+            
+            let shuffled = [...meals].sort(() => Math.random() - 0.5);
+            let weekMeals = shuffled.slice(0, 7);
+            
+            let html = '';
+            weekMeals.forEach((meal, index) => {
+                html += `
+                    <div class="day-card">
+                        <div class="day-name">${days[index]}</div>
+                        <div class="meal-title">${meal.name}</div>
+                        <div class="meal-details">
+                            <div class="detail-box">
+                                <strong>Protein</strong>
+                                ${meal.protein}
+                            </div>
+                            <div class="detail-box">
+                                <strong>Calories</strong>
+                                ${meal.calories} kcal
+                            </div>
+                            <div class="detail-box">
+                                <strong>Prep Time</strong>
+                                ${meal.prepTime}
+                            </div>
+                            <div class="detail-box">
+                                <strong>Servings</strong>
+                                ${meal.servings} person
+                            </div>
+                        </div>
+                        <div class="ingredients">
+                            <h4>Key Ingredients:</h4>
+                            <ul>
+                                ${meal.ingredients.map(ing => `<li>${ing}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        // Generate initial meal plans
+        generateMeals('halal');
+        generateMeals('vegan');
+    </script>
+</body>
+</html>
